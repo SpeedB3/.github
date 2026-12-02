@@ -52,7 +52,13 @@ extra=$(yq '.jobs | to_entries | .[] | select(.key != "ci-ok")
 [ -z "$extra" ] || fail "$ci" "a job calling a shared workflow takes only uses, with, needs and named secrets (and an image job packages: write), not: $(echo "$extra" | tr '\n' ' ')"
 
 q='del(.jobs.ci.permissions)'
-[ "$(part "$merged" "$q")" = "$(part "$std/ci-merged.yml" "$q")" ] \
+# Transition (CI.md, "Versions"): until every repository has the starter's concurrency group, which keeps a
+# pull request closed without merging from cancelling a merge's CI, the previous group is accepted too.
+# shellcheck disable=SC2016  # a literal GitHub expression, compared as text
+export PREVIOUS='${{ github.workflow }}-merged-${{ github.base_ref }}'
+mine=$(part "$merged" "$q")
+[ "$mine" = "$(part "$std/ci-merged.yml" "$q")" ] \
+  || [ "$mine" = "$(part "$std/ci-merged.yml" "$q | .concurrency.group = strenv(PREVIOUS)")" ] \
   || fail "$merged" "differs from the SpeedB3 CI after merge starter workflow"
 case "$(part "$merged" '.jobs.ci.permissions')" in
   null | '{"contents":"read","packages":"write"}') ;;

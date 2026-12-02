@@ -209,6 +209,10 @@ jobs:
             status=1
           fi
           check "$(case_repo "" '.jobs.ci.permissions = {"contents": "read", "packages": "write"}')"
+          # Transition: ci-merged.yml with the previous concurrency group passes (CI.md, "Versions").
+          # (the empty '' after each $ keeps GitHub from reading the text as an expression; the shell drops it.)
+          export PREVIOUS='$''{{ github.workflow }}-merged-$''{{ github.base_ref }}'
+          check "$(case_repo "" '.concurrency.group = strenv(PREVIOUS)')"
           # A shared job may pass named secrets (a private dependency's app key, say).
           check "$(case_repo '.jobs.scripts.secrets = {"app-private-key": "x"}' "")"
           while IFS=';' read -r name ci merged; do
@@ -227,6 +231,7 @@ jobs:
           wider permissions;.permissions.contents = "write";
           changed ci-merged;;.on.pull_request.types = ["closed", "opened"]
           wider ci-merged permissions;;.jobs.ci.permissions = {"contents": "write"}
+          other ci-merged concurrency group;;.concurrency.group = "other"
           own workflow at v1;.jobs.scripts.uses = "SpeedB3/.github/.github/workflows/ci.yml@v1";
           condition on a shared job;.jobs.scripts.if = "false";
           wider job permissions;.jobs.scripts.permissions = {"contents": "write"};

@@ -236,8 +236,17 @@ pull requests" is off), so an approval always comes from a person.
 ## Versions
 
 Callers use `@v1`. `v1` is a tag that moves forward for compatible changes. A change to the standard (the
-starter workflows or `.github/ci-standard.sh`) moves `v1` only once every repository follows it, because
-every repository's next run checks it:
+starter workflows or `.github/ci-standard.sh`) moves `v1` only once every repository passes it, because
+every repository's next run checks it. So a change that repositories must copy goes in two steps: first
+`.github/ci-standard.sh` accepts the previous version too, and `v1` moves; once every repository has the new
+version, a second change drops the previous one.
+
+Now in transition: `ci-merged.yml`'s concurrency group (a pull request closed without merging no longer
+cancels a merge's CI); the previous group is accepted. Copy the `group:` line from
+`workflow-templates/speedb3-ci-merged.yml` into your `ci-merged.yml`; a later change stops accepting the
+previous group, once each repository's `ci-merged.yml` has the new line.
+
+Moving `v1`:
 
 ```
 git tag -f v1 && git push -f origin v1

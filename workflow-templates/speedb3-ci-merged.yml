@@ -14,8 +14,10 @@ permissions:
 
 concurrency:
   # A newer merge into the same branch replaces the run of an older one. "merged" keeps this name apart
-  # from the group of the ci.yml it calls: the same name in caller and callee would deadlock.
-  group: ${{ github.workflow }}-merged-${{ github.base_ref }}
+  # from the group of the ci.yml it calls: the same name in caller and callee would deadlock. A pull
+  # request closed without merging still starts a run (its jobs are skipped), so it gets a group of its
+  # own: in the merge group it would cancel the CI of a real merge into the same branch.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.merged && 'merged' || format('closed-{0}', github.event.pull_request.number) }}-${{ github.base_ref }}
   cancel-in-progress: true
 
 jobs:
