@@ -2,14 +2,23 @@
 
 This organisation holds the team's project repositories (the actual delivery work, whether for a client or for ourselves) and the team vaults, the shared repositories for everything reusable. Each project repo is scoped to one project and carries its own context, code, and documentation.
 
+## Getting started
+
+- **Access.** An organisation owner adds you and puts you in the teams for your work. Anyone with write access to a repository can open a pull request; only the `devs` and `devs-core` teams can merge one.
+- **Where things are.** Each repository's README says what it is, how to set it up and where its documentation lives. The shared CI and merge rules are in [CI.md](https://github.com/SpeedB3/.github/blob/main/CI.md); what isn't built yet is in [future_step.md](https://github.com/SpeedB3/.github/blob/main/future_step.md).
+- **A new repository.** Pick the prefix from the naming convention below, start the README from [README-TEMPLATE.md](https://github.com/SpeedB3/.github/blob/main/README-TEMPLATE.md), and add CI from the "SpeedB3 CI" starter workflow (see [CI.md](https://github.com/SpeedB3/.github/blob/main/CI.md)): until it has CI, nothing in it can merge.
+- **Merging.** A pull request needs one code-owner approval, a green `ci-ok` on an up-to-date branch, and **Squash and merge**; details in [CI.md](https://github.com/SpeedB3/.github/blob/main/CI.md#merging-into-main).
+- **Questions, bugs and requests.** Open an issue in the repository concerned.
+
 ## Team vaults
 
 The team vaults are the team's libraries of client-agnostic assets: things we build once and carry from one engagement to the next. There is one repository per kind of asset, all named `team-vault-<kind>`:
 
 | Vault | What it holds |
 |---|---|
-| [team-vault-skills](https://github.com/SpeedB3/team-vault-skills) | Skills, standards and frameworks, in two folders. `tech/` holds tools, scripts, automation, Claude Code skills, configuration baselines and reference implementations. `tech/skills/custom/` has the skills we wrote: `deep-review` (an exhaustive multi-agent code review loop), `python-standards` (the house standard for Python tooling, with an audit script) and `vault-authoring` (the standard every skill and prompt in the vault follows). `tech/skills/public/` has third-party skills, vendored at a pinned commit with their licence. `strategy/` holds frameworks, analysis methods, playbooks, workshop formats and skills for strategy work. |
+| [team-vault-skills](https://github.com/SpeedB3/team-vault-skills) | Skills, standards and frameworks, in two folders. `tech/` holds tools, scripts, automation, Claude Code skills, configuration baselines and reference implementations. `tech/skills/custom/` has the skills we wrote: `deep-review` (an exhaustive multi-agent code review loop), `document-review` (checks a finished deliverable before it is sent: claims against sources, numbers and names, confidential details, a fresh-reader test), `python-standards` (the house standard for Python tooling, with an audit script) and `vault-authoring` (the standard every skill and prompt in the vault follows). `tech/skills/public/` has third-party skills, vendored at a pinned commit with their licence. `strategy/` holds frameworks, analysis methods, playbooks, workshop formats and skills for strategy work. |
 | [team-vault-templates](https://github.com/SpeedB3/team-vault-templates) | Project templates: reference pipelines, architectures and starter kits we generalise from one engagement and start the next one from. One top-level folder per template; the first is `document-case-pipeline` (sort, check and report on a package of documents for a case, then draft outputs for a person to approve). |
+| [team-vault-openintel](https://github.com/SpeedB3/team-vault-openintel) | A catalogue of data sources by country and topic, open and paid: what each holds, how to get access, its licence, whether client work may use it and when to ask Legal. One file per source; the pages and a table are generated from them. |
 
 Conventions for the vaults:
 
@@ -58,9 +67,10 @@ Setup instructions, documentation maps, and anything else follow after these. A 
 |---|---|
 | [team-vault-skills](https://github.com/SpeedB3/team-vault-skills) | Vault: skills, standards and frameworks (see above). |
 | [team-vault-templates](https://github.com/SpeedB3/team-vault-templates) | Vault: project templates (see above). |
+| [team-vault-openintel](https://github.com/SpeedB3/team-vault-openintel) | Vault: data sources catalogue (see above). |
 | [internal-GenAIFinOps](https://github.com/SpeedB3/internal-GenAIFinOps) | AI Cost Optimizer: what a client pays for AI today and what a different LLM offering would save, ranked on cost, task fit, speed and uptime. |
 | [internal-MigrationFinOps](https://github.com/SpeedB3/internal-MigrationFinOps) | `agent-migrate`: a platform for migrating AI agents between agentic platforms, mostly automatic, verified by evaluation, explicit about where a human must act. |
-| [internal-teamWorkflowAutomation](https://github.com/SpeedB3/internal-teamWorkflowAutomation) | Files Teams meeting transcripts into Notion with a Claude-written summary and opens the Linear follow-up ticket. |
+| [internal-TeamWorkflowAutomation](https://github.com/SpeedB3/internal-TeamWorkflowAutomation) | Files Teams meeting transcripts into Notion with a Claude-written summary and opens the Linear follow-up ticket. |
 | [.github](https://github.com/SpeedB3/.github) | This profile, the README template, and the shared CI/CD and merge rules every repository uses ([CI.md](https://github.com/SpeedB3/.github/blob/main/CI.md)). |
 
 Client repositories are private and are not listed here.

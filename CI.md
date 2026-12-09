@@ -1,6 +1,6 @@
 # Shared CI/CD
 
-Every SpeedB3 repository runs the same pipeline. The pipeline lives here as
+Every SpeedB3 repository the team maintains runs the same pipeline. The pipeline lives here as
 [reusable workflows](https://docs.github.com/actions/using-workflows/reusing-workflows). Each repository
 has only a short `.github/workflows/ci.yml` that calls them. A fix made here reaches every repository on
 its next run. What isn't built yet, and why, is in [future_step.md](future_step.md).
@@ -68,9 +68,10 @@ inputs; leave the rest of both files as it is. Or copy the language jobs of a re
 |---|---|
 | internal-GenAIFinOps | backend (Python + PostgreSQL 18 + OpenAPI drift check), frontend, workflows, secrets, image (`genaifinops-backend`, built, not published yet) |
 | internal-MigrationFinOps | python (PostgreSQL 18, `-n auto`, schema and ledger checks), workbench, workflows, secrets |
-| internal-teamWorkflowAutomation | python, scripts (`scripts/*.ps1`), workflows, secrets (the poll workflows stay repo-specific) |
+| internal-TeamWorkflowAutomation | python, scripts (`scripts/*.ps1`), workflows, secrets (the poll workflows stay repo-specific) |
 | team-vault-skills | scripts (Python, shell, PowerShell; evals and templates skipped), workflows, secrets |
 | team-vault-templates | scripts (Python, shell, PowerShell; scaffolds and fixtures skipped), workflows, secrets |
+| team-vault-openintel | scripts (none outside `tools/` yet; kept for future scripts), catalogue (Python with uv in `tools/`: lock, audit, ruff, pyright, tests, then entry checks and generated pages and schema up to date), workflows, secrets |
 
 The rows describe each `ci.yml` once its CI pull request (ci-ok gate, secret scan, Dependabot) has merged.
 
@@ -151,9 +152,12 @@ merges only when:
   tested. A merge commit or a rebase would also bring the pull request's own commits, which CI never
   tested on their own.
 
-Force pushes to `main` and deleting it are blocked. There is no bypass, including for organisation
-owners. To change who can approve, change the team's members, or edit `CODEOWNERS` in a pull request
-(which itself needs an approval).
+Force pushes to `main` and deleting it are blocked, and no ruleset lets anyone bypass that, organisation
+owners included. The only bypasses are the merge right of the `devs` and `devs-core` teams and the
+release-tag right of repository admins (see "Every repository, including new ones"). Organisation owners
+can change the organisation rulesets and a repository's admins its repository ruleset; every change shows
+in the organisation's audit log. To change who can approve, change the team's members, or edit
+`CODEOWNERS` in a pull request (which itself needs an approval).
 
 ### When CI runs
 
@@ -204,6 +208,15 @@ repository: `ci-ok` on an up-to-date branch, and squash-only merges. A new repos
 merge anything until it has CI; the pull request that adds `ci.yml` passes on its own run.
 [`rulesets/org-release-tags.json`](rulesets/org-release-tags.json) lets only repository admins create, move
 or delete a release tag (`v*`, `*-v*`), because a tag can point at any commit, reviewed or not.
+[`rulesets/org-only-devs-merge.json`](rulesets/org-only-devs-merge.json) lets only the `devs` and
+`devs-core` teams merge into a default branch. Its one rule, "Restrict updates", blocks every push and
+merge there; those two teams may bypass it only by merging a pull request (bypass mode `pull_request`,
+never a direct push), and the pull request must still meet every other ruleset. To merge, they tick the
+"bypass rules" box in the merge box. Others with write access can push branches, open pull requests and
+review them (an approval counts only from a code owner), but not merge them.
+[`rulesets/org-push-checks.json`](rulesets/org-push-checks.json) checks every push to the organisation's private repositories for key and
+environment files (`.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`) and for files over
+10 MB. It is in **evaluate** mode: it reports in the organisation's rule insights and blocks nothing yet.
 A repository whose owners run their own CI can be left out in the live rulesets (`repository_name.exclude`); that list is not published here.
 
 The repository ruleset repeats these rules, so a repository stays protected where the organisation
