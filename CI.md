@@ -71,7 +71,7 @@ inputs; leave the rest of both files as it is. Or copy the language jobs of a re
 | internal-TeamWorkflowAutomation | python, scripts (`scripts/*.ps1`), workflows, secrets (the poll workflows stay repo-specific) |
 | team-vault-skills | scripts (Python, shell, PowerShell; evals and templates skipped), workflows, secrets |
 | team-vault-templates | scripts (Python, shell, PowerShell; scaffolds and fixtures skipped), workflows, secrets |
-| team-vault-openIntel | scripts (none outside `tools/` yet; kept for future scripts), catalogue (Python with uv in `tools/`: lock, audit, ruff, pyright, tests, then entry checks and generated pages and schema up to date), workflows, secrets |
+| team-vault-openintel | scripts (none outside `tools/` yet; kept for future scripts), catalogue (Python with uv in `tools/`: lock, audit, ruff, pyright, tests, then entry checks and generated pages and schema up to date), workflows, secrets |
 
 The rows describe each `ci.yml` once its CI pull request (ci-ok gate, secret scan, Dependabot) has merged.
 

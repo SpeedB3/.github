@@ -18,7 +18,7 @@ The team vaults are the team's libraries of client-agnostic assets: things we bu
 |---|---|
 | [team-vault-skills](https://github.com/SpeedB3/team-vault-skills) | Skills, standards and frameworks, in two folders. `tech/` holds tools, scripts, automation, Claude Code skills, configuration baselines and reference implementations. `tech/skills/custom/` has the skills we wrote: `deep-review` (an exhaustive multi-agent code review loop), `document-review` (checks a finished deliverable before it is sent: claims against sources, numbers and names, confidential details, a fresh-reader test), `python-standards` (the house standard for Python tooling, with an audit script) and `vault-authoring` (the standard every skill and prompt in the vault follows). `tech/skills/public/` has third-party skills, vendored at a pinned commit with their licence. `strategy/` holds frameworks, analysis methods, playbooks, workshop formats and skills for strategy work. |
 | [team-vault-templates](https://github.com/SpeedB3/team-vault-templates) | Project templates: reference pipelines, architectures and starter kits we generalise from one engagement and start the next one from. One top-level folder per template; the first is `document-case-pipeline` (sort, check and report on a package of documents for a case, then draft outputs for a person to approve). |
-| [team-vault-openIntel](https://github.com/SpeedB3/team-vault-openIntel) | A catalogue of data sources by country and topic, open and paid: what each holds, how to get access, its licence, whether client work may use it and when to ask Legal. One file per source; the pages and a table are generated from them. |
+| [team-vault-openintel](https://github.com/SpeedB3/team-vault-openintel) | A catalogue of data sources by country and topic, open and paid: what each holds, how to get access, its licence, whether client work may use it and when to ask Legal. One file per source; the pages and a table are generated from them. |
 
 Conventions for the vaults:
 
@@ -38,7 +38,7 @@ Every repository name starts with a prefix that says what it is:
 | `client-` | Client projects: delivery work for a specific client engagement | `client-<ProjectName>` |
 | `team-vault-` | Team vaults: shared, client-agnostic libraries, one per kind of asset | `team-vault-skills` |
 
-For projects, the prefix is followed by a short descriptive name in PascalCase, without spaces or extra hyphens. For vaults, it is followed by the kind of asset in lowercase kebab-case (`skills`, `templates`); `team-vault-openIntel` is the one vault exception, kept because links to it are already in use. `.github` has no prefix: it is the organisation's profile and shared configuration. A fork keeps its upstream name.
+For projects, the prefix is followed by a short descriptive name in PascalCase, without spaces or extra hyphens. For vaults, it is followed by the kind of asset in lowercase kebab-case (`skills`, `templates`). `.github` has no prefix: it is the organisation's profile and shared configuration. A fork keeps its upstream name.
 
 ## README requirements
 
@@ -67,7 +67,7 @@ Setup instructions, documentation maps, and anything else follow after these. A 
 |---|---|
 | [team-vault-skills](https://github.com/SpeedB3/team-vault-skills) | Vault: skills, standards and frameworks (see above). |
 | [team-vault-templates](https://github.com/SpeedB3/team-vault-templates) | Vault: project templates (see above). |
-| [team-vault-openIntel](https://github.com/SpeedB3/team-vault-openIntel) | Vault: data sources catalogue (see above). |
+| [team-vault-openintel](https://github.com/SpeedB3/team-vault-openintel) | Vault: data sources catalogue (see above). |
 | [internal-GenAIFinOps](https://github.com/SpeedB3/internal-GenAIFinOps) | AI Cost Optimizer: what a client pays for AI today and what a different LLM offering would save, ranked on cost, task fit, speed and uptime. |
 | [internal-MigrationFinOps](https://github.com/SpeedB3/internal-MigrationFinOps) | `agent-migrate`: a platform for migrating AI agents between agentic platforms, mostly automatic, verified by evaluation, explicit about where a human must act. |
 | [internal-TeamWorkflowAutomation](https://github.com/SpeedB3/internal-TeamWorkflowAutomation) | Files Teams meeting transcripts into Notion with a Claude-written summary and opens the Linear follow-up ticket. |

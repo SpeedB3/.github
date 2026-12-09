@@ -19,7 +19,7 @@ pipeline works is in [CI.md](CI.md).
     - TeamWorkflowAutomation runs as a scheduled workflow from `main` (paused until its secrets are set);
     - team-vault-skills ships skills as releases (its own `release.yml`, still waiting for a pull request);
     - team-vault-templates versions each template with a tag (`<template>-vX.Y.Z`), with nothing to deploy;
-    - team-vault-openIntel is a catalogue read on GitHub, with nothing to deploy.
+    - team-vault-openintel is a catalogue read on GitHub, with nothing to deploy.
   - **Logins change.** An environment changes the OIDC subject, so every federated credential must be
     recreated for it.
 
