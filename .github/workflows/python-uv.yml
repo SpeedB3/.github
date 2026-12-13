@@ -73,6 +73,10 @@ on:
         description: Job timeout in minutes.
         type: number
         default: 20
+      fetch-depth:
+        description: Commits of history to check out (actions/checkout fetch-depth); 0 for all. 2 gives a check in extra-commands HEAD^1, which on an open pull request's test merge commit is the base branch tip, and after a merge the merged commit's first parent.
+        type: number
+        default: 1
       app-client-id:
         description: Client ID of the organisation GitHub App that reads private dependencies; empty for none.
         type: string
@@ -114,6 +118,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.fetch-depth }}
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
