@@ -34,7 +34,11 @@ jobs:
         SELFTEST_MARKER=set-by-caller
       # The audit step skips pip-audit when its export has no pinned line, so fail if packaging was not
       # exported (and therefore not audited).
-      extra-commands: grep -q '^packaging==' "$RUNNER_TEMP/requirements.txt"
+      # The default depth is 1: the commit before HEAD is not checked out.
+      extra-commands: |
+        grep -q '^packaging==' "$RUNNER_TEMP/requirements.txt"
+        [ "$(git rev-parse --is-shallow-repository)" = true ] || { echo "fetch-depth 1 did not give a shallow checkout"; exit 1; }
+        if git rev-parse -q --verify 'HEAD^1^{commit}' >/dev/null; then echo "fetch-depth 1 checked out HEAD^1"; exit 1; fi
 
   python-postgres:
     uses: ./.github/workflows/python-uv.yml
@@ -49,8 +53,10 @@ jobs:
       format-check: false
       audit: false
       pyright: false
+      fetch-depth: 2
       extra-commands: |
         psql "$TEST_DATABASE_URL" -tAc 'select 1' | grep -qx 1
+        git rev-parse -q --verify 'HEAD^1^{commit}' >/dev/null || { echo "fetch-depth 2 did not check out HEAD^1"; exit 1; }
         psql postgresql://postgres:postgres@localhost:5432/other_db -tAc 'select 1' | grep -qx 1
 
   node:

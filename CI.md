@@ -44,8 +44,8 @@ run over this repository itself):
 | Job | Fixture | Proves |
 |---|---|---|
 | `workflows` | this repository | actionlint over every workflow in `.github/workflows` and the starter workflow in `workflow-templates/`, and the ci-ok `needs`/`if:` check on both, and that it found a ci-ok job to check (count asserted by `ci-ok`) |
-| `python` | `tests/python` | lock check, pip-audit of a runtime dependency (`packaging`; `extra-commands` fails if the export did not list it), ruff, strict pyright, pytest, the `env` input |
-| `python-postgres` | `tests/python` | the PostgreSQL service, two created databases, `extra-commands`, and that the job passes with `format-check: false`, `pyright: false` and `audit: false` (their skip expressions are evaluated; a skipped step shows as skipped in the run log) |
+| `python` | `tests/python` | lock check, pip-audit of a runtime dependency (`packaging`; `extra-commands` fails if the export did not list it), ruff, strict pyright, pytest, the `env` input, and that the default `fetch-depth` (1) checks out no parent commit |
+| `python-postgres` | `tests/python` | the PostgreSQL service, two created databases, `extra-commands`, `fetch-depth: 2` (HEAD^1 is there for a check that compares with it), and that the job passes with `format-check: false`, `pyright: false` and `audit: false` (their skip expressions are evaluated; a skipped step shows as skipped in the run log) |
 | `node` | `tests/node` (no dependencies) | `npm ci`, the audit step runs (no dependencies, so it has nothing to find), the four scripts |
 | `bun` | `tests/bun` (no dependencies) | every optional tool, the environment, preparation and report inputs, a test and a build |
 | `container` | `tests/container` | hadolint and a build; `publish: false`, so nothing is pushed |
