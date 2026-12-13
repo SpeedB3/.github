@@ -74,7 +74,7 @@ on:
         type: number
         default: 20
       fetch-depth:
-        description: Commits of history to check out (actions/checkout fetch-depth); 0 for all. 2 gives a check in extra-commands HEAD^1: on an open pull request's test merge commit, the base branch tip; after a merge, the merged commit's first parent.
+        description: Commits of history to check out (actions/checkout fetch-depth); 0 for all. 2 gives a check in extra-commands HEAD^1, which on an open pull request's test merge commit is the base branch tip, and after a merge the merged commit's first parent.
         type: number
         default: 1
       app-client-id:
