@@ -9,20 +9,21 @@ pipeline works is in [CI.md](CI.md).
   [`container.yml`](.github/workflows/container.yml) publishes on a `v*` tag. It uses one GitHub environment
   per target and logs in to the cloud with OIDC, so no keys are stored.
 - **When:** when a repository first gets a hosting target and an owner for it.
-- **Why:** a release would reach its target without manual steps, and only from `main` or a tag.
+- **Why:** a release would reach its target without manual steps, and only from `main` or a tag. SpeedB3
+  is on GitHub Enterprise, so an environment in a private repository can also require a reviewer's
+  approval before a deploy.
 - **Holding it back:**
   - **No target.** None of these has one today:
     - GenAIFinOps lists deployment as out of scope;
     - MigrationFinOps runs locally;
-    - teamWorkflowAutomation runs as a scheduled workflow from `main` (paused until its secrets are set);
+    - TeamWorkflowAutomation runs as a scheduled workflow from `main` (paused until its secrets are set);
     - team-vault-skills ships skills as releases (its own `release.yml`, still waiting for a pull request);
-    - team-vault-templates holds templates, with nothing to deploy;
-  - **No approval step before a deploy.** Required reviewers on an environment need GitHub Enterprise for
-    private repositories. The SpeedB3 Team plan only limits an environment to certain branches.
+    - team-vault-templates versions each template with a tag (`<template>-vX.Y.Z`), with nothing to deploy;
+    - team-vault-openintel is a catalogue read on GitHub, with nothing to deploy.
   - **Logins change.** An environment changes the OIDC subject, so every federated credential must be
     recreated for it.
 
-## 2. Environment for teamWorkflowAutomation
+## 2. Environment for TeamWorkflowAutomation
 
 - **What:** a `production` environment limited to `main`. It holds the poll workflow's secrets.
 - **When:** together with the Entra federated credential, when the secrets in its `docs/SETUP.md` are set.

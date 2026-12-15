@@ -1,6 +1,6 @@
 # Shared CI/CD
 
-Every SpeedB3 repository runs the same pipeline. The pipeline lives here as
+Every SpeedB3 repository the team maintains runs the same pipeline. The pipeline lives here as
 [reusable workflows](https://docs.github.com/actions/using-workflows/reusing-workflows). Each repository
 has only a short `.github/workflows/ci.yml` that calls them. A fix made here reaches every repository on
 its next run. What isn't built yet, and why, is in [future_step.md](future_step.md).
@@ -44,8 +44,8 @@ run over this repository itself):
 | Job | Fixture | Proves |
 |---|---|---|
 | `workflows` | this repository | actionlint over every workflow in `.github/workflows` and the starter workflow in `workflow-templates/`, and the ci-ok `needs`/`if:` check on both, and that it found a ci-ok job to check (count asserted by `ci-ok`) |
-| `python` | `tests/python` | lock check, pip-audit of a runtime dependency (`packaging`; `extra-commands` fails if the export did not list it), ruff, strict pyright, pytest, the `env` input |
-| `python-postgres` | `tests/python` | the PostgreSQL service, two created databases, `extra-commands`, and that the job passes with `format-check: false`, `pyright: false` and `audit: false` (their skip expressions are evaluated; a skipped step shows as skipped in the run log) |
+| `python` | `tests/python` | lock check, pip-audit of a runtime dependency (`packaging`; `extra-commands` fails if the export did not list it), ruff, strict pyright, pytest, the `env` input, and that the default `fetch-depth` (1) checks out no parent commit |
+| `python-postgres` | `tests/python` | the PostgreSQL service, two created databases, `extra-commands`, `fetch-depth: 2` (HEAD^1 is there for a check that compares with it), and that the job passes with `format-check: false`, `pyright: false` and `audit: false` (their skip expressions are evaluated; a skipped step shows as skipped in the run log) |
 | `node` | `tests/node` (no dependencies) | `npm ci`, the audit step runs (no dependencies, so it has nothing to find), the four scripts |
 | `bun` | `tests/bun` (no dependencies) | every optional tool, the environment, preparation and report inputs, a test and a build |
 | `container` | `tests/container` | hadolint and a build; `publish: false`, so nothing is pushed |
@@ -68,9 +68,10 @@ inputs; leave the rest of both files as it is. Or copy the language jobs of a re
 |---|---|
 | internal-GenAIFinOps | backend (Python + PostgreSQL 18 + OpenAPI drift check), frontend, workflows, secrets, image (`genaifinops-backend`, built, not published yet) |
 | internal-MigrationFinOps | python (PostgreSQL 18, `-n auto`, schema and ledger checks), workbench, workflows, secrets |
-| internal-teamWorkflowAutomation | python, scripts (`scripts/*.ps1`), workflows, secrets (the poll workflows stay repo-specific) |
+| internal-TeamWorkflowAutomation | python, scripts (`scripts/*.ps1`), workflows, secrets (the poll workflows stay repo-specific) |
 | team-vault-skills | scripts (Python, shell, PowerShell; evals and templates skipped), workflows, secrets |
 | team-vault-templates | scripts (Python, shell, PowerShell; scaffolds and fixtures skipped), workflows, secrets |
+| team-vault-openintel | scripts (none outside `tools/` yet; kept for future scripts), catalogue (Python with uv in `tools/`: lock, audit, ruff, pyright, tests, then entry checks and generated pages and schema up to date), workflows, secrets |
 
 The rows describe each `ci.yml` once its CI pull request (ci-ok gate, secret scan, Dependabot) has merged.
 
@@ -151,9 +152,12 @@ merges only when:
   tested. A merge commit or a rebase would also bring the pull request's own commits, which CI never
   tested on their own.
 
-Force pushes to `main` and deleting it are blocked. There is no bypass, including for organisation
-owners. To change who can approve, change the team's members, or edit `CODEOWNERS` in a pull request
-(which itself needs an approval).
+Force pushes to `main` and deleting it are blocked, and no ruleset lets anyone bypass that, organisation
+owners included. The only bypasses are the merge right of the `devs` and `devs-core` teams and the
+release-tag right of repository admins (see "Every repository, including new ones"). Organisation owners
+can change the organisation rulesets and a repository's admins its repository ruleset; every change shows
+in the organisation's audit log. To change who can approve, change the team's members, or edit
+`CODEOWNERS` in a pull request (which itself needs an approval).
 
 ### When CI runs
 
@@ -215,6 +219,15 @@ repository: `ci-ok` on an up-to-date branch, and squash-only merges. A new repos
 merge anything until it has CI; the pull request that adds `ci.yml` passes on its own run.
 [`rulesets/org-release-tags.json`](rulesets/org-release-tags.json) lets only repository admins create, move
 or delete a release tag (`v*`, `*-v*`), because a tag can point at any commit, reviewed or not.
+[`rulesets/org-only-devs-merge.json`](rulesets/org-only-devs-merge.json) lets only the `devs` and
+`devs-core` teams merge into a default branch. Its one rule, "Restrict updates", blocks every push and
+merge there; those two teams may bypass it only by merging a pull request (bypass mode `pull_request`,
+never a direct push), and the pull request must still meet every other ruleset. To merge, they tick the
+"bypass rules" box in the merge box. Others with write access can push branches, open pull requests and
+review them (an approval counts only from a code owner), but not merge them.
+[`rulesets/org-push-checks.json`](rulesets/org-push-checks.json) checks every push to the organisation's private repositories for key and
+environment files (`.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_ed25519`) and for files over
+10 MB. It is in **evaluate** mode: it reports in the organisation's rule insights and blocks nothing yet.
 A repository whose owners run their own CI can be left out in the live rulesets (`repository_name.exclude`); that list is not published here.
 
 The repository ruleset repeats these rules, so a repository stays protected where the organisation
@@ -234,8 +247,17 @@ pull requests" is off), so an approval always comes from a person.
 ## Versions
 
 Callers use `@v1`. `v1` is a tag that moves forward for compatible changes. A change to the standard (the
-starter workflows or `.github/ci-standard.sh`) moves `v1` only once every repository follows it, because
-every repository's next run checks it:
+starter workflows or `.github/ci-standard.sh`) moves `v1` only once every repository passes it, because
+every repository's next run checks it. So a change that repositories must copy goes in two steps: first
+`.github/ci-standard.sh` accepts the previous version too, and `v1` moves; once every repository has the new
+version, a second change drops the previous one.
+
+Now in transition: `ci-merged.yml`'s concurrency group (a pull request closed without merging no longer
+cancels a merge's CI); the previous group is accepted. Copy the `group:` line from
+`workflow-templates/speedb3-ci-merged.yml` into your `ci-merged.yml`; a later change stops accepting the
+previous group, once each repository's `ci-merged.yml` has the new line.
+
+Moving `v1`:
 
 ```
 git tag -f v1 && git push -f origin v1

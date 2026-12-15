@@ -37,7 +37,11 @@ jobs:
         SELFTEST_MARKER=set-by-caller
       # The audit step skips pip-audit when its export has no pinned line, so fail if packaging was not
       # exported (and therefore not audited).
-      extra-commands: grep -q '^packaging==' "$RUNNER_TEMP/requirements.txt"
+      # The default depth is 1: the commit before HEAD is not checked out.
+      extra-commands: |
+        grep -q '^packaging==' "$RUNNER_TEMP/requirements.txt"
+        [ "$(git rev-parse --is-shallow-repository)" = true ] || { echo "fetch-depth 1 did not give a shallow checkout"; exit 1; }
+        if git rev-parse -q --verify 'HEAD^1^{commit}' >/dev/null; then echo "fetch-depth 1 checked out HEAD^1"; exit 1; fi
 
   python-postgres:
     uses: ./.github/workflows/python-uv.yml
@@ -52,8 +56,10 @@ jobs:
       format-check: false
       audit: false
       pyright: false
+      fetch-depth: 2
       extra-commands: |
         psql "$TEST_DATABASE_URL" -tAc 'select 1' | grep -qx 1
+        git rev-parse -q --verify 'HEAD^1^{commit}' >/dev/null || { echo "fetch-depth 2 did not check out HEAD^1"; exit 1; }
         psql postgresql://postgres:postgres@localhost:5432/other_db -tAc 'select 1' | grep -qx 1
 
   node:
@@ -211,6 +217,10 @@ jobs:
             status=1
           fi
           check "$(case_repo "" '.jobs.ci.permissions = {"contents": "read", "packages": "write"}')"
+          # Transition: ci-merged.yml with the previous concurrency group passes (CI.md, "Versions").
+          # (the empty '' after each $ keeps GitHub from reading the text as an expression; the shell drops it.)
+          export PREVIOUS='$''{{ github.workflow }}-merged-$''{{ github.base_ref }}'
+          check "$(case_repo "" '.concurrency.group = strenv(PREVIOUS)')"
           # A shared job may pass named secrets (a private dependency's app key, say).
           check "$(case_repo '.jobs.scripts.secrets = {"app-private-key": "x"}' "")"
           # Until every repository has it, a ci.yml without the merge_group trigger passes (transition).
@@ -235,6 +245,7 @@ jobs:
           wider permissions;.permissions.contents = "write";
           changed ci-merged;;.on.pull_request.types = ["closed", "opened"]
           wider ci-merged permissions;;.jobs.ci.permissions = {"contents": "write"}
+          other ci-merged concurrency group;;.concurrency.group = "other"
           own workflow at v1;.jobs.scripts.uses = "SpeedB3/.github/.github/workflows/ci.yml@v1";
           condition on a shared job;.jobs.scripts.if = "false";
           wider job permissions;.jobs.scripts.permissions = {"contents": "write"};
