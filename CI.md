@@ -50,7 +50,7 @@ run over this repository itself):
 | `bun` | `tests/bun` (no dependencies) | every optional tool, the environment, preparation and report inputs, a test and a build |
 | `container` | `tests/container` | hadolint and a build; `publish: false`, so nothing is pushed |
 | `scripts` | `tests/scripts` | shellcheck, PSScriptAnalyzer, py_compile and ruff on the fixture files, the self-test under a non-default `python-version` (it also checks that the default `fetch-depth`, 1, checks out no parent commit), and that `exclude` skips a deliberately broken file (each job's log lists the files it checked), and each job's file count (asserted by `ci-ok`) |
-| `scripts-depth` | `tests/scripts/parent_test.py` | `fetch-depth: 2`: HEAD^1 is there for a self-test that compares with it |
+| `scripts-depth` | `tests/scripts/parent_test.py` | `fetch-depth: 2`: the checkout is shallow and holds HEAD^1, and no commit before it |
 | `scripts-none` | none (`exclude: "*"`) | a repository with no loose scripts passes and checks nothing (its three file counts, asserted by `ci-ok`, are 0) |
 | `secrets` | this repository | gitleaks over the history of the checked-out commit |
 | `public-content` | this repository | no client named in its files, file names, commit messages, or a pull request's title, description or branch name (above) |
