@@ -105,6 +105,14 @@ jobs:
       python-version: "3.13"
       python-tests: tests/scripts/selftest.py
 
+  # fetch-depth 2: a self-test finds the commit before HEAD. No file is checked, only the self-test runs.
+  scripts-depth:
+    uses: ./.github/workflows/scripts.yml
+    with:
+      exclude: "*"
+      fetch-depth: 2
+      python-tests: tests/scripts/parent_test.py
+
   # A repository with no loose scripts of any language must pass, and check nothing.
   scripts-none:
     uses: ./.github/workflows/scripts.yml
@@ -278,7 +286,7 @@ jobs:
   # The one check the ruleset requires. Add every new job above to `needs`.
   ci-ok:
     if: always()
-    needs: [workflows, python, python-postgres, node, bun, container, scripts, scripts-none, secrets, public-content, standard]
+    needs: [workflows, python, python-postgres, node, bun, container, scripts, scripts-depth, scripts-none, secrets, public-content, standard]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

@@ -37,6 +37,10 @@ on:
         description: Whitespace-separated (spaces or newlines) Python scripts that exit non-zero on failure.
         type: string
         default: ""
+      fetch-depth:
+        description: Commits of history the python job checks out (actions/checkout fetch-depth); 0 for all. 2 gives a self-test HEAD^1, which on an open pull request's test merge commit is the base branch tip, and in the merge queue the commit the group was built on.
+        type: number
+        default: 1
     outputs:
       python-files:
         description: Number of Python files the python job checked.
@@ -78,6 +82,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.fetch-depth }}
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
