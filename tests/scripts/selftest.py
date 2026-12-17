@@ -1,6 +1,6 @@
 """Fixture for the scripts.yml self-test; also its self-test script, which checks that listed
 self-tests run under the requested python-version and that the default fetch-depth (1) checks out
-no parent commit, and exits 1 otherwise."""
+no parent commit, and exits 1 otherwise. For CI: in a full local clone the second check fails."""
 
 import subprocess
 import sys
