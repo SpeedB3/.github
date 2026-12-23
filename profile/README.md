@@ -68,6 +68,7 @@ Setup instructions, documentation maps, and anything else follow after these. A 
 | [team-vault-skills](https://github.com/SpeedB3/team-vault-skills) | Vault: skills, standards and frameworks (see above). |
 | [team-vault-templates](https://github.com/SpeedB3/team-vault-templates) | Vault: project templates (see above). |
 | [team-vault-openintel](https://github.com/SpeedB3/team-vault-openintel) | Vault: data sources catalogue (see above). |
+| [internal-ARK](https://github.com/SpeedB3/internal-ARK) | ARK (All Relevant Knowledge): an internal site in development for sharing and finding reusable documents, plus a benchmark comparing search approaches. |
 | [internal-GenAIFinOps](https://github.com/SpeedB3/internal-GenAIFinOps) | AI Cost Optimizer: what a client pays for AI today and what a different LLM offering would save, ranked on cost, task fit, speed and uptime. |
 | [internal-MigrationFinOps](https://github.com/SpeedB3/internal-MigrationFinOps) | `agent-migrate`: a platform for migrating AI agents between agentic platforms, mostly automatic, verified by evaluation, explicit about where a human must act. |
 | [internal-TeamWorkflowAutomation](https://github.com/SpeedB3/internal-TeamWorkflowAutomation) | Files Teams meeting transcripts into Notion with a Claude-written summary and opens the Linear follow-up ticket. |
